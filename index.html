@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Silph Co. Pokedex - [Muhammad Umar Abdullah] - [9D]</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        .page-header {
+            padding: 24px;
+            text-align: center;
+            background: #4f46e5;
+            color: white;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .controls input,
+        .controls select {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            font-size: 1rem;
+            min-width: 220px;
+            background: white;
+            color: #111827;
+        }
+
+        .pokemon-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        /* Tablet */
+        @media (max-width: 768px) {
+            .pokemon-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+            .pokemon-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .page-header {
+                padding: 16px;
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .controls {
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .controls input,
+            .controls select {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+                min-width: 180px;
+            }
+
+            .pokemon-card {
+                border-radius: 12px;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .pokemon-card-body {
+                padding: 14px;
+            }
+
+            .pokemon-name {
+                font-size: 1.1rem;
+            }
+
+            .pokemon-types {
+                gap: 6px;
+            }
+
+            .pokemon-type {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+
+            .search-filter {
+                padding: 12px;
+                gap: 12px;
+            }
+
+            .search-filter input {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+
+            .search-filter select {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .pokemon-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease;
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Mobile hover effects */
+        @media (hover: none) {
+            .pokemon-card:hover {
+                transform: none;
+            }
+
+            .pokemon-card:active {
+                transform: scale(0.98);
+            }
+        }
+
+        .pokemon-image {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            background: #e5e7eb;
+        }
+
+        .pokemon-card-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pokemon-name {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .pokemon-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pokemon-type {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #eef2ff;
+            color: #3730a3;
+        }
+
+        .search-filter {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin: 24px 0;
+        }
+
+        .search-filter input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #f9fafb;
+        }
+
+        .search-filter select {
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #f9fafb;
+        }
+
+        /* Mobile search filter stacking */
+        @media (max-width: 480px) {
+            .search-filter {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                padding: 12px;
+            }
+
+            .search-filter input,
+            .search-filter select {
+                width: 100%;
+                min-width: unset;
+            }
+        }
+
+        /* Modal Styles */
+        .pokemon-detail-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .pokemon-detail-modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .pokemon-detail-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .pokemon-detail-panel {
+            position: relative;
+            background: white;
+            border-radius: 16px;
+            max-width: 500px;
+            max-height: 80vh;
+            width: 90%;
+            margin: 20px;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(30px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .pokemon-detail-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .pokemon-detail-close:hover {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        #detailContent {
+            padding: 24px;
+            padding-top: 60px;
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .detail-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 0 auto 16px;
+            display: block;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            color: #1f2937;
+        }
+
+        .detail-types {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-section h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 4px;
+        }
+
+        .detail-description {
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 8px;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-name {
+            min-width: 60px;
+            font-weight: 600;
+            color: #374151;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .stat-value {
+            min-width: 40px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .stat-bar {
+            flex: 1;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #f59e0b);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .detail-role {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin: 4px 0 0 0;
+            font-weight: 500;
+        }
+
+        .detail-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .detail-partners {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .detail-partners li {
+            padding: 6px 0;
+            border-bottom: 1px solid #f3f4f6;
+            color: #4b5563;
+        }
+
+        .detail-partners li:last-child {
+            border-bottom: none;
+        }
+
+        /* Mobile Modal Styles */
+        @media (max-width: 480px) {
+            .pokemon-detail-panel {
+                width: 95%;
+                max-height: 90vh;
+                margin: 10px;
+                border-radius: 12px;
+            }
+
+            #detailContent {
+                padding: 20px;
+                padding-top: 50px;
+            }
+
+            .detail-image {
+                width: 120px;
+                height: 120px;
+            }
+
+            .detail-name {
+                font-size: 1.5rem;
+            }
+
+            .pokemon-detail-close {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="search-filter">
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="Cari Pokémon berdasarkan nama..."
+                aria-label="Search Pokémon"
+            />
+
+            <select id="typeFilter" aria-label="Filter tipe Pokémon">
+                <option value="all">All</option>
+                <option value="Fire">Fire</option>
+                <option value="Water">Water</option>
+                <option value="Grass">Grass</option>
+                <option value="Electric">Electric</option>
+                <option value="Psychic">Psychic</option>
+                <option value="Rock">Rock</option>
+                <option value="Ground">Ground</option>
+                <option value="Ice">Ice</option>
+                <option value="Flying">Flying</option>
+                <option value="Dragon">Dragon</option>
+                <option value="Ghost">Ghost</option>
+                <option value="Dark">Dark</option>
+                <option value="Steel">Steel</option>
+                <option value="Fighting">Fighting</option>
+                <option value="Normal">Normal</option>
+                <option value="Poison">Poison</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="container" id="pokemon-container"></main>
+
+    <script src="pokemonData.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
+    <script src="pokemonData.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
